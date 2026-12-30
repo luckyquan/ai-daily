@@ -12,15 +12,22 @@
     "ai_08",
     "ai_09",
     "ai_10",
+    "business_07",
+    "disaster_01",
+    "domestic_01",
+    "domestic_06",
     "economy_03",
+    "education_01",
     "embedded_01",
-    "embedded_02",
-    "embedded_03",
     "embedded_04",
     "embedded_05",
     "embedded_06",
     "embedded_07",
     "embedded_08",
-    "ui_design_18"
+    "health_01",
+    "science_06",
+    "ui_design_18",
+    "work_01",
+    "world_04"
   ]
 }
