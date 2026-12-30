@@ -688,6 +688,84 @@
           "label": "乡村发展"
         }
       ]
+    },
+    {
+      "id": "ui_design",
+      "label": "UI与产品设计",
+      "topics": [
+        {
+          "id": "ui_design_01",
+          "label": "UI界面设计"
+        },
+        {
+          "id": "ui_design_02",
+          "label": "UX用户体验"
+        },
+        {
+          "id": "ui_design_03",
+          "label": "交互设计与原型"
+        },
+        {
+          "id": "ui_design_04",
+          "label": "产品设计与设计案例"
+        },
+        {
+          "id": "ui_design_05",
+          "label": "视觉设计与设计趋势"
+        },
+        {
+          "id": "ui_design_06",
+          "label": "Figma与设计插件"
+        },
+        {
+          "id": "ui_design_07",
+          "label": "AI设计工具与工作流"
+        },
+        {
+          "id": "ui_design_08",
+          "label": "设计系统与组件库"
+        },
+        {
+          "id": "ui_design_09",
+          "label": "移动端App设计"
+        },
+        {
+          "id": "ui_design_10",
+          "label": "Web与响应式设计"
+        },
+        {
+          "id": "ui_design_11",
+          "label": "B端产品与后台设计"
+        },
+        {
+          "id": "ui_design_12",
+          "label": "数据可视化与大屏"
+        },
+        {
+          "id": "ui_design_13",
+          "label": "图标与插画设计"
+        },
+        {
+          "id": "ui_design_14",
+          "label": "动效与微交互"
+        },
+        {
+          "id": "ui_design_15",
+          "label": "无障碍与可用性"
+        },
+        {
+          "id": "ui_design_16",
+          "label": "设计与前端协作"
+        },
+        {
+          "id": "ui_design_17",
+          "label": "医疗健康产品设计"
+        },
+        {
+          "id": "ui_design_18",
+          "label": "UI设计与AI协同创新"
+        }
+      ]
     }
   ]
 }
