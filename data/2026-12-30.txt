@@ -1,0 +1,28 @@
+## [开源工具] 用 MinerU 读懂芯片手册
+MinerU 可以把 PDF 中的文字、表格和插图提取为 Markdown 或 JSON。接入研发知识库时保留手册版本与页码，便于从回答回到原表核对。
+先用一页公开芯片手册做测试。选择含有跨行表头的寄存器表，转换后逐个比对偏移地址、位范围和默认值，特别留意十六进制数字与合并单元格。
+https://github.com/opendatalab/MinerU
+
+## [嵌入式] OpenWrt 25.12 的日志崩溃修复提案
+OpenWrt 第 28096 号 PR 的提交者报告，25.12.7 上并发读取较长的日志可能导致 logd 重启。排查日志突然消失时，可对比服务重启时间和采集脚本调用频率。这是当日待合并的提案。
+https://github.com/openwrt/openwrt/pull/28096
+
+## [嵌入式] MT7988 板卡的 Wi-Fi 中断集中在 CPU0
+BPI-R4 Pro 用户反馈无线网卡和 NVMe 中断集中在同一核。可在吞吐测试前后分别读取 /proc/interrupts，对比各 CPU 的增量。其他平台需单独验证。
+https://github.com/openwrt/openwrt/issues/28091
+
+## [开源工具] Horizon 按信息源选择评分标准
+技术博客和短新闻可以使用不同的筛选门槛。先按主题去重，再给各领域分配条数，避免热闹的 AI 资讯挤掉内核更新。
+https://github.com/Thysrael/Horizon
+
+## [开源工具] Lusor 让 AI 在真机上操作应用
+固定界面可用脚本执行，页面变化时由 AI 辅助处理。可用测试账号先验证路由器 App 的基本设置流程。
+https://github.com/lusor-ai/lusor
+
+## [AI 编程] Codex 用户建议按系统筛选插件安装包
+Linux 用户反馈特定插件同步了约 104 MiB 的 Windows 文件。可检查开发环境的缓存目录占用，再判断是否受影响。
+https://github.com/openai/codex/issues/71534
+
+## [AI 编程] Claude Code 远程恢复会话后标题字段缺失
+有用户反馈部分远程会话恢复后，Hook 输入缺少 session_title。自动命名脚本需留意已有标题是否被意外覆盖。
+https://github.com/anthropics/claude-code/issues/121333
