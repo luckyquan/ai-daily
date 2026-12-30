@@ -1,0 +1,693 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "ai",
+      "label": "人工智能与软件",
+      "topics": [
+        {
+          "id": "ai_01",
+          "label": "AI编程"
+        },
+        {
+          "id": "ai_02",
+          "label": "Codex"
+        },
+        {
+          "id": "ai_03",
+          "label": "Claude Code"
+        },
+        {
+          "id": "ai_04",
+          "label": "DeepSeek"
+        },
+        {
+          "id": "ai_05",
+          "label": "大语言模型"
+        },
+        {
+          "id": "ai_06",
+          "label": "AI Agent"
+        },
+        {
+          "id": "ai_07",
+          "label": "开源AI产品"
+        },
+        {
+          "id": "ai_08",
+          "label": "GitHub Trending"
+        },
+        {
+          "id": "ai_09",
+          "label": "开发工具与自动化"
+        },
+        {
+          "id": "ai_10",
+          "label": "软件工程"
+        },
+        {
+          "id": "ai_11",
+          "label": "网络安全"
+        },
+        {
+          "id": "ai_12",
+          "label": "云计算与数据中心"
+        }
+      ]
+    },
+    {
+      "id": "embedded",
+      "label": "嵌入式与电子",
+      "topics": [
+        {
+          "id": "embedded_01",
+          "label": "嵌入式C/C++"
+        },
+        {
+          "id": "embedded_02",
+          "label": "Linux内核"
+        },
+        {
+          "id": "embedded_03",
+          "label": "OpenWrt"
+        },
+        {
+          "id": "embedded_04",
+          "label": "路由器与网关"
+        },
+        {
+          "id": "embedded_05",
+          "label": "Wi-Fi与无线通信"
+        },
+        {
+          "id": "embedded_06",
+          "label": "PON与FTTR"
+        },
+        {
+          "id": "embedded_07",
+          "label": "网络协议"
+        },
+        {
+          "id": "embedded_08",
+          "label": "芯片与半导体"
+        },
+        {
+          "id": "embedded_09",
+          "label": "物联网"
+        },
+        {
+          "id": "embedded_10",
+          "label": "机器人"
+        },
+        {
+          "id": "embedded_11",
+          "label": "边缘计算"
+        },
+        {
+          "id": "embedded_12",
+          "label": "工业自动化"
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "label": "科学与前沿",
+      "topics": [
+        {
+          "id": "science_01",
+          "label": "基础科学"
+        },
+        {
+          "id": "science_02",
+          "label": "物理与化学"
+        },
+        {
+          "id": "science_03",
+          "label": "生物科学"
+        },
+        {
+          "id": "science_04",
+          "label": "天文与航天"
+        },
+        {
+          "id": "science_05",
+          "label": "量子技术"
+        },
+        {
+          "id": "science_06",
+          "label": "新材料"
+        },
+        {
+          "id": "science_07",
+          "label": "科研与论文"
+        }
+      ]
+    },
+    {
+      "id": "domestic",
+      "label": "国内与公共事务",
+      "topics": [
+        {
+          "id": "domestic_01",
+          "label": "国内时政"
+        },
+        {
+          "id": "domestic_02",
+          "label": "政府政策"
+        },
+        {
+          "id": "domestic_03",
+          "label": "公共服务"
+        },
+        {
+          "id": "domestic_04",
+          "label": "社会民生"
+        },
+        {
+          "id": "domestic_05",
+          "label": "地方动态"
+        },
+        {
+          "id": "domestic_06",
+          "label": "重大公共事件"
+        },
+        {
+          "id": "domestic_07",
+          "label": "公共舆情"
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "label": "国际与地缘",
+      "topics": [
+        {
+          "id": "world_01",
+          "label": "国际政治"
+        },
+        {
+          "id": "world_02",
+          "label": "外交关系"
+        },
+        {
+          "id": "world_03",
+          "label": "国际组织"
+        },
+        {
+          "id": "world_04",
+          "label": "地区冲突与和平"
+        },
+        {
+          "id": "world_05",
+          "label": "国际贸易关系"
+        },
+        {
+          "id": "world_06",
+          "label": "国际援助"
+        }
+      ]
+    },
+    {
+      "id": "economy",
+      "label": "经济与财经",
+      "topics": [
+        {
+          "id": "economy_01",
+          "label": "宏观经济"
+        },
+        {
+          "id": "economy_02",
+          "label": "财政与货币政策"
+        },
+        {
+          "id": "economy_03",
+          "label": "股市与基金"
+        },
+        {
+          "id": "economy_04",
+          "label": "债券与利率"
+        },
+        {
+          "id": "economy_05",
+          "label": "外汇与大宗商品"
+        },
+        {
+          "id": "economy_06",
+          "label": "房地产"
+        },
+        {
+          "id": "economy_07",
+          "label": "金融监管"
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "label": "商业与产业",
+      "topics": [
+        {
+          "id": "business_01",
+          "label": "企业动态"
+        },
+        {
+          "id": "business_02",
+          "label": "创业与融资"
+        },
+        {
+          "id": "business_03",
+          "label": "并购重组"
+        },
+        {
+          "id": "business_04",
+          "label": "产业政策"
+        },
+        {
+          "id": "business_05",
+          "label": "制造业"
+        },
+        {
+          "id": "business_06",
+          "label": "能源产业"
+        },
+        {
+          "id": "business_07",
+          "label": "互联网与消费产业"
+        },
+        {
+          "id": "business_08",
+          "label": "供应链与物流"
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "label": "天气与气候",
+      "topics": [
+        {
+          "id": "weather_01",
+          "label": "天气预报"
+        },
+        {
+          "id": "weather_02",
+          "label": "气象预警"
+        },
+        {
+          "id": "weather_03",
+          "label": "台风与暴雨"
+        },
+        {
+          "id": "weather_04",
+          "label": "高温与干旱"
+        },
+        {
+          "id": "weather_05",
+          "label": "寒潮与暴雪"
+        },
+        {
+          "id": "weather_06",
+          "label": "空气质量"
+        },
+        {
+          "id": "weather_07",
+          "label": "气候变化"
+        }
+      ]
+    },
+    {
+      "id": "disaster",
+      "label": "灾害与应急",
+      "topics": [
+        {
+          "id": "disaster_01",
+          "label": "地震与地质灾害"
+        },
+        {
+          "id": "disaster_02",
+          "label": "洪涝与海啸"
+        },
+        {
+          "id": "disaster_03",
+          "label": "山火与森林火灾"
+        },
+        {
+          "id": "disaster_04",
+          "label": "生产安全事故"
+        },
+        {
+          "id": "disaster_05",
+          "label": "交通事故"
+        },
+        {
+          "id": "disaster_06",
+          "label": "公共安全"
+        },
+        {
+          "id": "disaster_07",
+          "label": "应急救援"
+        },
+        {
+          "id": "disaster_08",
+          "label": "基础设施故障"
+        }
+      ]
+    },
+    {
+      "id": "environment",
+      "label": "环境与生态",
+      "topics": [
+        {
+          "id": "environment_01",
+          "label": "生态保护"
+        },
+        {
+          "id": "environment_02",
+          "label": "水资源"
+        },
+        {
+          "id": "environment_03",
+          "label": "污染治理"
+        },
+        {
+          "id": "environment_04",
+          "label": "海洋环境"
+        },
+        {
+          "id": "environment_05",
+          "label": "生物多样性"
+        },
+        {
+          "id": "environment_06",
+          "label": "绿色能源"
+        },
+        {
+          "id": "environment_07",
+          "label": "碳排放"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "医疗与健康",
+      "topics": [
+        {
+          "id": "health_01",
+          "label": "疾病与公共卫生"
+        },
+        {
+          "id": "health_02",
+          "label": "医疗政策"
+        },
+        {
+          "id": "health_03",
+          "label": "医疗科技"
+        },
+        {
+          "id": "health_04",
+          "label": "药品与疫苗"
+        },
+        {
+          "id": "health_05",
+          "label": "临床研究"
+        },
+        {
+          "id": "health_06",
+          "label": "心理健康"
+        },
+        {
+          "id": "health_07",
+          "label": "营养与运动"
+        },
+        {
+          "id": "health_08",
+          "label": "妇幼健康"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "label": "教育与成长",
+      "topics": [
+        {
+          "id": "education_01",
+          "label": "教育政策"
+        },
+        {
+          "id": "education_02",
+          "label": "基础教育"
+        },
+        {
+          "id": "education_03",
+          "label": "高等教育"
+        },
+        {
+          "id": "education_04",
+          "label": "职业教育"
+        },
+        {
+          "id": "education_05",
+          "label": "考试与招生"
+        },
+        {
+          "id": "education_06",
+          "label": "教育科技"
+        },
+        {
+          "id": "education_07",
+          "label": "终身学习"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "label": "就业与职场",
+      "topics": [
+        {
+          "id": "work_01",
+          "label": "就业市场"
+        },
+        {
+          "id": "work_02",
+          "label": "劳动权益"
+        },
+        {
+          "id": "work_03",
+          "label": "招聘与职业发展"
+        },
+        {
+          "id": "work_04",
+          "label": "职场技能"
+        },
+        {
+          "id": "work_05",
+          "label": "人才政策"
+        }
+      ]
+    },
+    {
+      "id": "law",
+      "label": "法律与司法",
+      "topics": [
+        {
+          "id": "law_01",
+          "label": "法律法规"
+        },
+        {
+          "id": "law_02",
+          "label": "司法与裁判"
+        },
+        {
+          "id": "law_03",
+          "label": "消费者权益"
+        },
+        {
+          "id": "law_04",
+          "label": "数据与隐私"
+        },
+        {
+          "id": "law_05",
+          "label": "反诈与社会治安"
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "label": "交通与出行",
+      "topics": [
+        {
+          "id": "transport_01",
+          "label": "城市交通"
+        },
+        {
+          "id": "transport_02",
+          "label": "铁路与轨道"
+        },
+        {
+          "id": "transport_03",
+          "label": "航空"
+        },
+        {
+          "id": "transport_04",
+          "label": "汽车与新能源车"
+        },
+        {
+          "id": "transport_05",
+          "label": "道路与港口"
+        },
+        {
+          "id": "transport_06",
+          "label": "旅行与出入境"
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "label": "文化与媒体",
+      "topics": [
+        {
+          "id": "culture_01",
+          "label": "文学与艺术"
+        },
+        {
+          "id": "culture_02",
+          "label": "电影与电视"
+        },
+        {
+          "id": "culture_03",
+          "label": "音乐与演出"
+        },
+        {
+          "id": "culture_04",
+          "label": "文化遗产"
+        },
+        {
+          "id": "culture_05",
+          "label": "媒体与出版"
+        },
+        {
+          "id": "culture_06",
+          "label": "游戏与动漫"
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "label": "体育与赛事",
+      "topics": [
+        {
+          "id": "sport_01",
+          "label": "足球"
+        },
+        {
+          "id": "sport_02",
+          "label": "篮球"
+        },
+        {
+          "id": "sport_03",
+          "label": "网球"
+        },
+        {
+          "id": "sport_04",
+          "label": "其他赛事"
+        },
+        {
+          "id": "sport_05",
+          "label": "电子竞技"
+        },
+        {
+          "id": "sport_06",
+          "label": "运动科学"
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "label": "生活与消费",
+      "topics": [
+        {
+          "id": "life_01",
+          "label": "食品与餐饮"
+        },
+        {
+          "id": "life_02",
+          "label": "购物与消费"
+        },
+        {
+          "id": "life_03",
+          "label": "家居与设计"
+        },
+        {
+          "id": "life_04",
+          "label": "数码产品"
+        },
+        {
+          "id": "life_05",
+          "label": "旅游与休闲"
+        },
+        {
+          "id": "life_06",
+          "label": "家庭与育儿"
+        }
+      ]
+    },
+    {
+      "id": "society",
+      "label": "社会与人文",
+      "topics": [
+        {
+          "id": "society_01",
+          "label": "社会公益"
+        },
+        {
+          "id": "society_02",
+          "label": "人口与老龄化"
+        },
+        {
+          "id": "society_03",
+          "label": "社区与志愿服务"
+        },
+        {
+          "id": "society_04",
+          "label": "宗教与信仰"
+        },
+        {
+          "id": "society_05",
+          "label": "人文故事"
+        },
+        {
+          "id": "society_06",
+          "label": "社会保障"
+        }
+      ]
+    },
+    {
+      "id": "agri",
+      "label": "农业与食品",
+      "topics": [
+        {
+          "id": "agri_01",
+          "label": "农业生产"
+        },
+        {
+          "id": "agri_02",
+          "label": "粮食安全"
+        },
+        {
+          "id": "agri_03",
+          "label": "畜牧与渔业"
+        },
+        {
+          "id": "agri_04",
+          "label": "食品安全"
+        },
+        {
+          "id": "agri_05",
+          "label": "农业科技"
+        },
+        {
+          "id": "agri_06",
+          "label": "乡村发展"
+        }
+      ]
+    }
+  ]
+}

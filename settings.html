@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'"><title>订阅设置 · 研发早报</title>
+<style>
+:root{color-scheme:light dark;--paper:#fcfcf8;--ink:#142e29;--quiet:#566964;--line:#dbe3de;--green:#086355;--panel:#e5f3ed;--solid:#075345}
+@media(prefers-color-scheme:dark){:root{--paper:#141c1a;--ink:#effaf4;--quiet:#b0c3bc;--line:#374943;--green:#80debf;--panel:#1f3933;--solid:#206d5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main,header{width:min(94%,940px);margin:auto;padding:0 12px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:20px}.brand{font-size:22px;font-weight:750;letter-spacing:1px}a{color:var(--green);text-underline-offset:4px}h1{font-size:30px;margin:24px 0 4px}h2{font-size:17px;margin:0}p{margin:0}.muted,#status{color:var(--quiet);font-size:14px}.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0}button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px}button{cursor:pointer}button:hover{background:var(--panel)}button:disabled{opacity:.5;cursor:not-allowed}input[type="checkbox"]{width:18px;height:18px;accent-color:var(--green)}input[type="search"]{flex:1;min-width:150px}.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.group{border:1px solid var(--line);border-radius:12px;padding:16px}.grouphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.grouphead label{display:flex;align-items:center;gap:7px;font-weight:650}.options{display:flex;flex-wrap:wrap;gap:6px}.option{display:flex;align-items:center;gap:4px;border:1px solid var(--line);padding:5px 7px;border-radius:7px;font-size:14px;cursor:pointer}.option:has(input:checked){background:var(--panel);border-color:var(--green)}.fixed{padding:12px 16px;background:var(--panel);border-radius:10px;margin:16px 0}.actions{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 0;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}.primary{background:var(--solid);color:white;border-color:var(--solid)}.primary:hover{background:var(--solid);opacity:.9}dialog{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;max-width:min(92%,480px);padding:22px}dialog::backdrop{background:#0007}dialog input{width:100%;margin:14px 0}dialog p{margin:8px 0}[hidden]{display:none!important}@media(max-width:650px){.groups{grid-template-columns:1fr}main,header{width:96%}h1{font-size:25px}}
+</style></head><body>
+<header><div class="brand">研发早报</div><a href="./index.html">返回首页</a></header><main>
+<h1>订阅设置</h1><p class="muted">选择感兴趣的资讯方向，保存后从下一次日报执行开始生效。</p>
+<div class="fixed"><strong>新闻联播</strong> <span class="muted">固定订阅 · 每天汇总前一天央视新闻联播，不受分类勾选影响。</span></div>
+<div class="tools"><input id="search" type="search" placeholder="搜索分类" aria-label="搜索分类"><button id="all">全部选中</button><button id="none">全部取消</button></div>
+<div id="status" role="status">正在读取订阅配置…</div>
+<section id="groups" class="groups" aria-label="资讯分类"></section>
+<div class="actions"><strong id="count">已选 0 项</strong><span style="flex:1"></span><button id="reset" disabled>恢复已保存</button><button id="save" class="primary" disabled>保存订阅</button></div>
+<dialog id="auth"><h2>授权保存</h2><p class="muted">请输入仅授权 luckyquan/ai-daily 仓库 Contents 读写权限的 GitHub fine-grained access token。令牌仅用于本次保存，页面不会持久化，也不会写入仓库。偏好文件是公开的，不要填写私人信息。</p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建访问令牌 ↗</a><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub 访问令牌" aria-label="GitHub 访问令牌"><div class="tools"><button id="cancel">取消</button><button class="primary" id="confirm">授权并保存</button></div><p id="authStatus" role="status" class="muted"></p></dialog>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const api='https://api.github.com/repos/luckyquan/ai-daily/contents/preferences.json';
+let taxonomy=[],selected=new Set(),saved=new Set(),loaded=false,saving=false;
+const allowed=()=>new Set(taxonomy.flatMap(g=>g.topics.map(t=>t.id)));
+function same(a,b){return a.size===b.size&&[...a].every(x=>b.has(x))}
+function validate(v){
+ if(!v||v.version!==1||!Array.isArray(v.selected)||v.selected.some(x=>typeof x!=='string'||!allowed().has(x)))throw Error('订阅配置格式错误');
+ return new Set(v.selected);
+}
+function textnode(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+function update(){el('count').textContent='已选 '+selected.size+' 项';el('save').disabled=!loaded||saving||same(selected,saved);el('reset').disabled=!loaded||saving||same(selected,saved);el('all').disabled=!loaded||saving;el('none').disabled=!loaded||saving;}
+function render(){
+ const term=el('search').value.trim().toLowerCase(),root=el('groups');root.replaceChildren();
+ for(const group of taxonomy){
+ const visible=group.topics.filter(t=>!term||(group.label+' '+t.label).toLowerCase().includes(term));if(!visible.length)continue;
+ const card=textnode('article','','group'),head=textnode('div','','grouphead'),label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=visible.every(t=>selected.has(t.id));check.indeterminate=!check.checked&&visible.some(t=>selected.has(t.id));check.disabled=saving;
+ check.onchange=()=>{for(const t of visible)check.checked?selected.add(t.id):selected.delete(t.id);render()};
+ label.append(check,textnode('span',group.label));head.append(label,textnode('small',group.topics.filter(t=>selected.has(t.id)).length+'/'+group.topics.length,'muted'));card.append(head);
+ const options=textnode('div','','options');
+ for(const t of visible){const item=textnode('label','','option'),c=document.createElement('input');c.type='checkbox';c.checked=selected.has(t.id);c.disabled=saving;c.onchange=()=>{c.checked?selected.add(t.id):selected.delete(t.id);let y=window.scrollY;render();window.scrollTo(0,y)};item.append(c,textnode('span',t.label));options.append(item)}
+ card.append(options);root.append(card)}
+ update();
+}
+async function request(url,token,config={}){
+ const res=await fetch(url,{...config,redirect:'error',cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(config.headers||{})}});
+ if(!res.ok)throw Error('GitHub 返回 HTTP '+res.status);return res.json()
+}
+function decode(base64){return new TextDecoder().decode(Uint8Array.from(atob(base64),c=>c.charCodeAt(0)))}
+function encode(t){return btoa(String.fromCharCode(...new TextEncoder().encode(t)))}
+async function init(){
+ try{const [a,b]=await Promise.all([fetch('./topics.json',{cache:'no-store'}),fetch(api+'?ref=main',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}})]);if(!a.ok||!b.ok)throw Error('读取失败');const t=await a.json();taxonomy=t.groups;if(t.version!==1||!Array.isArray(taxonomy))throw Error('分类格式错误');const file=await b.json();saved=validate(JSON.parse(decode(file.content)));selected=new Set(saved);loaded=true;el('status').textContent='配置已载入。勾选的分类在下一次日报开始时生效。';render()}catch(e){el('status').textContent='无法读取远程订阅配置，请刷新重试。';update()}
+}
+el('search').oninput=render;el('all').onclick=()=>{selected=allowed();render()};el('none').onclick=()=>{selected.clear();render()};el('reset').onclick=()=>{selected=new Set(saved);render()};
+el('save').onclick=()=>{el('token').value='';el('authStatus').textContent='';el('auth').showModal()};
+el('cancel').onclick=()=>{if(!saving)el('auth').close()};el('auth').addEventListener('cancel',e=>{if(saving)e.preventDefault()});el('auth').addEventListener('close',()=>{el('token').value=''});
+el('confirm').onclick=async()=>{
+ if(saving)return;let token=el('token').value.trim();el('token').value='';if(!token){el('authStatus').textContent='请输入令牌。';return}
+ saving=true;el('confirm').disabled=true;el('cancel').disabled=true;render();el('authStatus').textContent='正在校验并保存…';let attempted=false;
+ try{const user=await request('https://api.github.com/user',token);if(user.login!=='luckyquan')throw Error('仅允许仓库所有者 luckyquan 保存。');const file=await request(api+'?ref=main',token);const remote=validate(JSON.parse(decode(file.content)));if(!same(remote,saved)){saved=remote;throw Error('配置已被其他会话修改，请重新确认当前选择后再保存。')}
+ const payload={version:1,selected:[...selected].sort()};attempted=true;await request(api,token,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'docs: 更新资讯订阅偏好',branch:'main',sha:file.sha,content:encode(JSON.stringify(payload,null,2)+'\n')})});
+ const readback=await request(api+'?ref=main',token);const verified=validate(JSON.parse(decode(readback.content)));if(!same(verified,selected))throw Error('读回校验不一致');saved=verified;el('status').textContent='已提交并核对配置，下一次日报将使用新订阅。';el('auth').close()
+ }catch(e){el('authStatus').textContent=attempted?'保存结果需要确认，请关闭弹窗并刷新页面核对，勿直接重复提交。':e.message}
+ finally{token='';saving=false;el('confirm').disabled=false;el('cancel').disabled=false;render()}
+};
+update();init();
+</script></body></html>

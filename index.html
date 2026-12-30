@@ -18,7 +18,7 @@ header{padding-block:20px;border-bottom:1px solid var(--line)}
 .brand svg{width:36px;background:var(--solid);border-radius:10px;padding:4px}
 a{color:var(--green);text-underline-offset:4px}button,input{font:inherit;color:inherit;background:transparent;border:0}
 button,summary{cursor:pointer}button{padding:7px 13px;font-size:15px;border-radius:8px}
-button:hover{background:var(--panel)}nav button[aria-pressed=true]{color:var(--green);font-weight:650;box-shadow:0 2px var(--green);border-radius:0}
+button:hover{background:var(--panel)}nav a.settings-link{padding:7px 13px;text-decoration:none;font-size:15px;border-radius:8px}nav a.settings-link:hover{background:var(--panel)}nav button[aria-pressed=true]{color:var(--green);font-weight:650;box-shadow:0 2px var(--green);border-radius:0}
 h1,h2,p{margin:0}h2{font-size:18px}h1{font:700 clamp(23px,3.4vw,32px)/1.4 system-ui;margin:8px 0 10px}
 small,.muted,footer,#status{color:var(--quiet);font-size:14px}
 .line{margin:24px 0 18px}
@@ -40,22 +40,24 @@ footer{padding:22px 0 46px;gap:12px}
 #more{margin-top:18px;color:var(--green);border:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(max-width:650px){
-main,header{width:96%}.brand{font-size:19px}nav{gap:4px}nav button{padding-inline:7px}
+main,header{width:96%}.brand{font-size:19px}nav{gap:4px}nav button,nav a.settings-link{padding-inline:7px}
 header{padding-block:14px}.line{margin-block:14px}input{width:100%}
 summary{grid-template-columns:1fr 20px;gap:4px}.kind{grid-column:1}summary b{grid-area:2/1;font-weight:560}summary:after{grid-area:1/2/3/3}
 .note{margin-left:0;margin-right:0}.filters button{padding:9px 10px;font-size:14px}.archive{grid-template-columns:1fr auto;gap:3px}.archive span{grid-column:1/-1;grid-row:2}
 }
+ .broadcast{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;padding:18px clamp(18px,4vw,36px)}.broadcast h2{margin:0 0 8px}.broadcast p+p{margin-top:8px}.broadcast article+article{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.broadcast article h3{font-size:16px;margin:0 0 6px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20h24M8 25h16M9 17a7 7 0 0114 0M16 4v3M6 8l2 2M26 8l-2 2" fill="none" stroke="#e5fff2" stroke-width="2" stroke-linecap="round"/></svg>研发早报</div>
-  <nav aria-label="日报"><button id="latest" aria-pressed="true">最新一期</button><button id="archive" aria-pressed="false">往期目录</button></nav>
+  <nav aria-label="日报"><button id="latest" aria-pressed="true">最新一期</button><button id="archive" aria-pressed="false">往期目录</button><a class="settings-link" href="./settings.html">订阅设置</a></nav>
 </header>
 <main>
   <noscript>请启用 JavaScript 以读取本站日报。</noscript>
   <div id="status" role="status">正在读取日报…</div>
   <div class="line"><h2 id="date"></h2><small id="meta"></small></div>
+  <section id="broadcast" class="broadcast" aria-label="昨日新闻联播" hidden></section>
   <section id="feature" class="feature" hidden></section>
   <div class="bar"><div id="filters" class="filters" role="group" aria-label="分类"></div><input type="search" id="query" placeholder="搜索本期" aria-label="搜索本期" maxlength="100"></div>
   <section id="results" aria-label="日报内容"></section>
@@ -156,10 +158,10 @@ function story(a,feature){
 }
 function sorted(){return Array.from(reports.values()).sort((a,b)=>b.date.localeCompare(a.date))}
 function render(){
-  const list=byId('results'),feature=byId('feature'),source=byId('source'),filters=byId('filters');
+  const list=byId('results'),feature=byId('feature'),source=byId('source'),filters=byId('filters'),broadcast=byId('broadcast');
   const all=sorted(),current=reports.get(selected)||all[0];
   const term=query.value.trim().toLowerCase();
-  list.replaceChildren();feature.replaceChildren();feature.hidden=true;source.hidden=true;
+  list.replaceChildren();feature.replaceChildren();feature.hidden=true;source.hidden=true;broadcast.replaceChildren();broadcast.hidden=true;
   filters.replaceChildren();filters.hidden=archive;
   byId('latest').setAttribute('aria-pressed',String(!archive&&current===all[0]));
   byId('archive').setAttribute('aria-pressed',String(archive));
@@ -186,9 +188,15 @@ function render(){
     }
   }else{
     byId('date').textContent=current.date+'　'+new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Asia/Shanghai'}).format(new Date(current.date));
-    byId('meta').textContent='精选 '+current.articles.length+' 条';
+    const regular=current.articles.filter(a=>a.tag!=='新闻联播');
+    const cctv=current.articles.filter(a=>a.tag==='新闻联播');
+    const yesterday=new Date(Date.parse(current.date)-86400000).toISOString().slice(0,10);
+    broadcast.hidden=false;broadcast.append(element('h2','新闻联播 · '+yesterday));
+    if(!cctv.length)broadcast.append(element('p','本期未收录新闻联播摘要。','muted'));
+    for(const a of cctv){const article=element('article');article.append(element('h3',a.title));for(const p of a.paragraphs)article.append(element('p',p));const links=element('div',undefined,'links');for(const url of a.links){const link=element('a','央视原文 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link)}article.append(links);broadcast.append(article)}
+    byId('meta').textContent='精选 '+regular.length+' 条';
     source.href='./data/'+current.date+'.txt';source.hidden=false;
-    const tags=new Set(['全部',...current.articles.map(a=>a.tag)]);
+    const tags=new Set(['全部',...regular.map(a=>a.tag)]);
     if(!tags.has(tag))tag='全部';
     for(const name of tags){
       const b=element('button',name);
@@ -196,7 +204,7 @@ function render(){
       b.onclick=()=>{tag=name;render();Array.from(filters.children).find(x=>x.textContent===name)?.focus()};
       filters.append(b);
     }
-    for(const a of current.articles){
+    for(const a of regular){
       if((tag!=='全部'&&a.tag!==tag)||!matches(a))continue;
       if(!count&&tag==='全部'&&!term){feature.append(story(a,true));feature.hidden=false}
       else list.append(story(a,false));
