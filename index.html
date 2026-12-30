@@ -70,7 +70,7 @@ MinerU 可以把 PDF 中的文字、表格和插图提取为 Markdown 或 JSON�
 https://github.com/opendatalab/MinerU
 
 ## [嵌入式] OpenWrt 25.12 的日志崩溃修复提案
-PR #28096 的提交者报告，25.12.7 上并发读取较长的日志可能导致 logd 重启。排查日志突然消失时，可对比服务重启时间和采集脚本调用频率。这是当日待合并的提案。
+OpenWrt 第 28096 号 PR 的提交者报告，25.12.7 上并发读取较长的日志可能导致 logd 重启。排查日志突然消失时，可对比服务重启时间和采集脚本调用频率。这是当日待合并的提案。
 https://github.com/openwrt/openwrt/pull/28096
 
 ## [嵌入式] MT7988 板卡的 Wi-Fi 中断集中在 CPU0
@@ -123,11 +123,63 @@ function repoOwner(url){
     ? (/^([a-z0-9-]+)\.github\.io$/i.exec(url.hostname)?.[1]||'') : '';
 }
 const owner=repoOwner(location);
-const repo='https://github.com/'+owner+'/ai-daily';
+const repo='https://github.com/'+(owner||'luckyquan')+'/ai-daily';
 const byId=id=>document.getElementById(id);
 const reports=new Map();
 const query=byId('query');
 let selected='',archive=false,tag='全部',page=1,hasMore=false;
+const cacheKey='ai-daily:'+owner+':v1';
+const statusBox=byId('status');
+let retryAfter=0;
+function saveLocal(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value))}catch{}
+}
+function readLocal(key){
+  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+}
+function restoreReports(){
+  const cached=readLocal(cacheKey);
+  if(Array.isArray(cached?.items)&&cached.items.length<=100){
+    for(const item of cached.items){
+      if(typeof item?.body!=='string'||typeof item?.user?.login!=='string')continue;
+      const report=parseIssue(item,owner);
+      if(report)reports.set(report.date,report);
+    }
+  }
+  if(reports.size){
+    hasMore=cached.more===true;
+    return cached.saved;
+  }
+  if(!owner||owner==='luckyquan'){
+    reports.set('2026-12-30',{date:'2026-12-30',number:1,articles:parseBody(sample)});
+  }
+  return 0;
+}
+function showNotice(message,allowRetry){
+  statusBox.hidden=false;
+  const date=sorted()[0]?.date;
+  statusBox.textContent=message+(date?' 当前可读至 '+date+'。':'');
+  if(allowRetry){
+    const retry=element('button','重试');retry.onclick=load;
+    statusBox.append(retry);
+  }
+  const link=element('a','查看全部原稿 ↗');
+  link.href=repo+'/issues';link.rel='noopener noreferrer';link.target='_blank';
+  statusBox.append(link);
+}
+function checkResponse(res){
+  if(res.ok)return;
+  const remaining=res.headers?.get('x-ratelimit-remaining');
+  const wait=Number(res.headers?.get('retry-after'));
+  if(res.status===429||remaining==='0'||(res.status===403&&wait>0)){
+    const reset=remaining==='0'?Number(res.headers?.get('x-ratelimit-reset'))*1000:0;
+    retryAfter=Math.max(reset||0,Date.now()+(wait>0?wait:60)*1000);
+    saveLocal(cacheKey+':retry',retryAfter);
+    throw Error('GitHub 暂时限制了请求频率。');
+  }
+  if(res.status===403)throw Error('GitHub 拒绝了本次刷新（403）。');
+  throw Error('暂时无法刷新（HTTP '+res.status+'）。');
+}
 function element(type,content,cls){
   const el=document.createElement(type);
   if(content!==undefined)el.textContent=content;
@@ -189,7 +241,9 @@ function render(){
     byId('date').textContent=current.date+'　'+new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Asia/Shanghai'}).format(new Date(current.date));
     byId('meta').textContent=(current.number?'':'样报 · ')+'精选 '+current.articles.length+' 条';
     if(current.number){source.href=repo+'/issues/'+current.number;source.hidden=false}
-    for(const name of new Set(['全部',...current.articles.map(a=>a.tag)])){
+    const tags=new Set(['全部',...current.articles.map(a=>a.tag)]);
+    if(!tags.has(tag))tag='全部';
+    for(const name of tags){
       const b=element('button',name);
       b.setAttribute('aria-pressed',String(tag===name));
       b.onclick=()=>{tag=name;render();Array.from(filters.children).find(x=>x.textContent===name)?.focus()};
@@ -208,44 +262,64 @@ function show(directory,date=''){
   archive=directory;selected=date;query.value='';tag='全部';render();
 }
 async function load(){
-  byId('more').disabled=true;
-  const status=byId('status');status.hidden=false;status.textContent='正在读取 GitHub 公开日报…';
+  const more=byId('more');
+  if(more.disabled)return;
+  more.disabled=true;
+  statusBox.hidden=false;statusBox.textContent='正在检查日报更新…';
   try{
+    if(Date.now()<retryAfter)throw Error('GitHub 暂时限制了请求频率。');
     const endpoint=new URL('https://api.github.com/repos/'+owner+'/ai-daily/issues');
     endpoint.search=new URLSearchParams({state:'all',creator:owner,sort:'created',direction:'desc',per_page:'100',page:String(page)});
     const res=await fetch(endpoint,{credentials:'omit',signal:AbortSignal.timeout(15000)});
-    if(!res.ok)throw Error('HTTP '+res.status);
+    checkResponse(res);
     const records=await res.json();
-    if(!Array.isArray(records))throw Error('响应格式异常');
+    if(!Array.isArray(records))throw Error('GitHub 返回的数据格式异常。');
+    const incoming=new Map();
+    const items=new Map();
     let invalid=0;
     for(const issue of records){
       const parsed=parseIssue(issue,owner);
       if(parsed){
-        const old=reports.get(parsed.date);
-        if(!old||old.number<parsed.number)reports.set(parsed.date,parsed);
+        const old=incoming.get(parsed.date);
+        if(!old||old.number<parsed.number){
+          incoming.set(parsed.date,parsed);
+          if(page===1)items.set(parsed.date,{title:issue.title,number:issue.number,body:issue.body,user:{login:owner}});
+        }
       }else if(!issue.pull_request&&issue.title?.startsWith('研发早报 '))invalid++;
     }
+    if(page===1&&!incoming.size)throw Error('暂未读到有效的新数据。');
+    if(page===1){
+      reports.clear();
+      saveLocal(cacheKey,{items:Array.from(items.values()),more:records.length===100,saved:Date.now()});
+    }
+    for(const [date,report] of incoming){
+      if(!reports.has(date)||reports.get(date).number<report.number)reports.set(date,report);
+    }
     hasMore=records.length===100;page++;
-    status.textContent=invalid?'本页有 '+invalid+' 份稿件格式异常，请检查 GitHub 原稿。':reports.size?'':'尚未收录日报。请检查 Issue 标题、署名和正文格式。';
-    status.hidden=!status.textContent;
+    statusBox.textContent=invalid?'本页有 '+invalid+' 份稿件格式异常，请检查 GitHub 原稿。':'';
+    statusBox.hidden=!statusBox.textContent;
+    render();
   }catch(e){
-    status.textContent='读取 GitHub 失败（'+e.message+'）。';
-    const retry=element('button','重试');retry.onclick=load;
-    const link=element('a','查看仓库 ↗');link.href=repo+'/issues';link.rel='noopener noreferrer';link.target='_blank';
-    status.append(retry,link);
+    const wait=retryAfter>Date.now()?' 请在 '+new Date(retryAfter).toLocaleTimeString('zh-CN')+' 后重试。':'';
+    const reason=e.name==='Error'?e.message:'网络暂时不可用。';
+    showNotice(reason+wait+(page===1?' 已保留离线内容。':' 已保留先前的日报。'),true);
   }finally{
-    byId('more').disabled=false;render();
+    more.disabled=false;
   }
 }
 byId('archive').onclick=()=>show(true);
 byId('latest').onclick=()=>show(false);
 byId('more').onclick=load;
 query.oninput=render;
-if(owner)load();
+const saved=restoreReports();
+render();
+if(!owner)showNotice('离线阅读 · 第 1 期。',false);
 else{
-  byId('status').textContent='样报预览 · 当前未连接 GitHub，以下为 2026 年 12 月 30 日的示例内容。';
-  reports.set('2026-12-30',{date:'2026-12-30',articles:parseBody(sample)});
-  render();
+  retryAfter=Number(readLocal(cacheKey+':retry'))||0;
+  if(saved&&Date.now()>=saved&&Date.now()-saved<300000){
+    page=2;
+    statusBox.hidden=true;
+  }else load();
 }
 </script>
 </body>
