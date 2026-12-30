@@ -46,7 +46,7 @@ async function request(url,token,config={}){
 function decode(base64){return new TextDecoder().decode(Uint8Array.from(atob(base64),c=>c.charCodeAt(0)))}
 function encode(t){return btoa(String.fromCharCode(...new TextEncoder().encode(t)))}
 async function init(){
- try{const [a,b]=await Promise.all([fetch('./topics.json',{cache:'no-store'}),fetch(api+'?ref=main',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}})]);if(!a.ok||!b.ok)throw Error('读取失败');const t=await a.json();taxonomy=t.groups;if(t.version!==1||!Array.isArray(taxonomy))throw Error('分类格式错误');const file=await b.json();saved=validate(JSON.parse(decode(file.content)));selected=new Set(saved);loaded=true;el('status').textContent='配置已载入。勾选的分类在下一次日报开始时生效。';render()}catch(e){el('status').textContent='无法读取远程订阅配置，请刷新重试。';update()}
+ try{const [a,b]=await Promise.all([fetch('./topics.json',{cache:'no-store',signal:AbortSignal.timeout(12000)}),fetch('./preferences.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})]);if(!a.ok)throw Error('分类文件 HTTP '+a.status);if(!b.ok)throw Error('偏好文件 HTTP '+b.status);const t=await a.json();taxonomy=t.groups;if(t.version!==1||!Array.isArray(taxonomy))throw Error('分类格式错误');saved=validate(await b.json());selected=new Set(saved);loaded=true;el('status').textContent='已载入网站当前部署的订阅配置。保存时会核对仓库最新版本。';render()}catch(e){el('status').textContent='读取订阅配置失败：'+e.message+'。请刷新重试。';update()}
 }
 el('search').oninput=render;el('all').onclick=()=>{selected=allowed();render()};el('none').onclick=()=>{selected.clear();render()};el('reset').onclick=()=>{selected=new Set(saved);render()};
 el('save').onclick=()=>{el('token').value='';el('authStatus').textContent='';el('auth').showModal()};
