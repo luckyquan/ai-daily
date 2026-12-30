@@ -1,6 +1,7 @@
 {
   "version": 1,
   "selected": [
+    "agri_06",
     "ai_01",
     "ai_02",
     "ai_03",
@@ -11,12 +12,14 @@
     "ai_08",
     "ai_09",
     "ai_10",
+    "economy_03",
     "embedded_01",
     "embedded_02",
     "embedded_03",
     "embedded_04",
     "embedded_05",
     "embedded_06",
-    "embedded_07"
+    "embedded_07",
+    "embedded_08"
   ]
 }
