@@ -1,0 +1,68 @@
+## [嵌入式] OpenWrt 主线更新 firewall4：规则加载失败与流量卸载处理更稳健
+
+过去一天最值得关注的是 OpenWrt 的 firewall4 大批修复进入 main，以及 VRX320 接收路径的 DMA 缓存一致性修复。前者关系到网关故障时的安全边界，后者为嵌入式设备上难以定位的丢包、重复包提供了具体排查思路。
+
+12 月 29 日，OpenWrt 主线连续更新 firewall4 的上游版本。新纳入的变更包括：配置不可读取时保留状态；规则集不能加载时报告失败，在没有规则集加载时阻断转发；卸载设备不被接受时尝试不带 offload 的规则；重载时清除已移除 include 文件留下的 flowtable；部分 NAT、IPv6 邻居发现、IGMP 和限速规则也有调整。此为主线已合并的包版本更新，不等于稳定固件正式发布。
+
+原理：firewall4 将 UCI 配置转为 nftables 规则。配置生成、规则装载与硬件或软件流量卸载是不同阶段，任一阶段失败都可能造成防火墙状态与预期不一致。保留旧状态、明确失败和限制无规则转发，有助于避免故障演变成意外放行或无法定位的网络中断。
+
+建议在隔离测试设备或虚拟机上，对比更新前后的正常重载、无效配置和不支持 offload 的设备场景，检查 nftables 实际生效的规则、连接状态及系统日志，并验证故障恢复后正常转发。不要在生产网关上直接注入错误配置。
+
+https://github.com/openwrt/openwrt/commit/365a1c4be6f703bce68741b7ad0b590f98764a9f
+https://github.com/openwrt/openwrt/commit/985a7bd06c81e5b7a0ca0d25d4108d319a8bf795
+
+## [嵌入式] VRX320 修复 RX 环形缓冲区的 DMA 缓存一致性问题
+
+12 月 29 日 OpenWrt main 纳入 VRX320 TC 驱动修复：设备重复使用 RX 缓冲区时，CPU 复制报文后可能留下有效缓存行，下一轮 DMA 写入的新数据被旧缓存遮蔽，导致读取上一轮的报文。补丁在归还描述符所有权之前执行面向设备的 DMA 同步。
+
+提交作者在 Netgear D7000v2 上报告，原先洪泛测试中的重复包和零散丢包在修复后消失；仍存在另一个未解决的短暂停顿问题。该结论限于作者的测试环境。对非一致性 DMA 的 SoC 网关驱动，可重点复查 RX ring、缓冲区复用和 DMA 所有权切换，尤其是丢包与 ring 深度呈固定周期的情况。
+
+https://github.com/openwrt/openwrt/commit/1eb91644f304f55ab3971ea5727872122599d3b9
+
+## [嵌入式] OpenWrt 新增轻量 Wi-Fi 监管域查询工具 iwregget
+
+12 月 29 日 OpenWrt 主线加入基于 ucode 的 iwregget，通过 nl80211 查询当前监管域规则。普通输出覆盖频率范围、最大带宽、EIRP、DFS 的 CAC 时间及监管标志，详细模式提供信道映射及更精细的功率值。不再需要完整 iw 程序即可查看这些信息。适合使用 ucode 无线栈、存储空间受限的路由器镜像，以及排查 Wi-Fi 信道限制与功率配置是否符合预期。已合并主线，尚非稳定版发布。
+
+https://github.com/openwrt/openwrt/commit/218fac3ebf7d68c9277de724252215edafa3085f
+
+## [嵌入式] Airoha AN7581 内置 PHY 中断回退提案
+
+北京时间 12 月 29 日下午，Linux netdev 邮件列表收到回退 AN7581 PHY 中断支持的补丁。作者在一台基于该芯片的光接入设备上发现，外部 PHY 停用时内部千兆端口的链路变化中断可能停滞，造成 carrier 状态不更新。方案是撤去两个中断回调，让 phylib 恢复轮询，同时不改变设备树。作者已通过设备树方式验证轮询，但尚未单独验证本次驱动级回退的启动结果。
+
+这是待审补丁，不是已合并修复。使用 AN7581 的网关团队可将 LAN 端口反复断开、重连及外部 PHY 停用加入测试矩阵。该问题属于以太网 PHY，不代表 PON 协议本身有变更；本次没有查到可核实的 PON、FTTR 标准或正式软件发布更新。上游 lore 原站本次无法直接打开，以下为可访问的邮件原文镜像。
+
+https://kernelthread.org/t/20261229071713.226007-1-oss%40qwerdf.com
+
+## [AI 编程] DeepSeek Harness 发布 RC 与 Alpha 预览版本
+
+12 月 29 日，DeepSeek Harness 发布 v0.4.0-rc.2 和 v0.4.1-alpha.1，均是预发布。RC 版修复了工具新建文件权限及会话分叉按钮问题；Alpha 版调整自动权限审查、子智能体的模型配置，并修复 Linux AppImage 在 workspace-write 沙箱内启动工具子进程、Python SDK 启用 Landlock 沙箱的问题。
+
+对 Linux 上的固件编译、日志分析和多模型分工有试用价值，但需在隔离工作区检查文件权限、交叉编译工具链可用性及沙箱限制。尤其是 RC 将新文件权限由 0600 调整为 0644，不应默认用于写入密钥等敏感文件。Alpha 含接口迁移，不建议直接用于生产研发流水线。
+
+https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.2
+https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1
+
+## [AI 编程] Claude Code 提议进一步收紧 Issue 自动化机器人的命令权限
+
+12 月 29 日，Anthropic 的 Claude Code 仓库提出 PR #121251：Issue 分类与去重任务只允许调用各自工作流所需的辅助脚本，用钩子限制其他 Bash 命令及管道、重定向等 shell 语法，并限制分类任务的后台执行与 Agent 能力。作者在独立测试仓库使用模拟模型响应验证了流程，但尚未做真实模型测试，查询时仍待人工审批。
+
+值得借鉴的是将 AI 的自由文本判断与确定性执行分离：模型决定分类，受限脚本负责读写指定资源。可参考这一思路收缩嵌入式项目的自动 Issue 归类、编译失败分析等 CI 任务权限。此为未合并 PR，不是 Claude Code 新版本。
+
+https://github.com/anthropics/claude-code/pull/121251
+
+## [AI 编程] Codex 桌面 PR 评审面板出现差异更新问题的用户报告
+
+12 月 30 日，Codex 仓库新增 Issue #71697，用户报告在内置评审面板保持打开时向 PR 分支推送新提交，面板差异内容疑似未切换至最新版本，且缺少明显刷新操作；报告者也说明尚未确认实际显示的是哪个 revision。当前是待处理的用户反馈，不是官方已确认的缺陷或修复。
+
+对使用 AI 评审固件补丁的团队，建议在合入前确认评审针对的 head commit SHA 与远端一致，尤其是评审期间又发生 force-push 或追加提交的情况。本次未查到 Codex CLI 在该时间窗内的新正式发布。
+
+https://github.com/openai/codex/issues/71697
+
+## [开源工具] GitHub Trending：RAGFlow 适合尝试构建研发知识检索
+
+北京时间 12 月 30 日查询的 GitHub 日榜中，RAGFlow 显示当天 Trending 增量为 280 Star；这是榜单快照，并非正式发布或精确自然日净增。项目提供复杂文档的解析、结构化知识整理、面向智能体的多轮检索能力，以及 MCP 检索接口。
+
+研发团队可以先用公开的 SoC 数据手册、驱动文档及 OpenWrt 开发指南建立小型测试知识库，选择若干已知答案验证检索结果是否同时给出正确依据。适合研发工作站或服务器侧试用，不宜直接假设可在低内存路由器上运行。
+
+https://github.com/trending
+https://github.com/infiniflow/ragflow
