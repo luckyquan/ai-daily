@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="有来源、有工程实践建议的中文 AI 与嵌入式研发早报。">
+<title>研发早报 · AI 与嵌入式</title>
+<style>
+:root{color-scheme:light dark;--paper:#fcfcf8;--ink:#142e29;--quiet:#566964;--line:#dbe3de;--green:#086355;--panel:#e5f3ed;--solid:#075345;--tone:#9a5418;--alt:#395a9d}
+@media(prefers-color-scheme:dark){:root{--paper:#141c1a;--ink:#effaf4;--quiet:#b0c3bc;--line:#374943;--green:#80debf;--panel:#1f3933;--solid:#206d5c;--tone:#ffd499;--alt:#a9c9ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,header{margin:auto;width:min(94%,940px);padding:0 12px}
+header,nav,.line,.bar,footer,.filters,.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.line,footer,.bar{justify-content:space-between}
+header{padding-block:20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:1px;font-weight:750}
+.brand svg{width:36px;background:var(--solid);border-radius:10px;padding:4px}
+a{color:var(--green);text-underline-offset:4px}button,input{font:inherit;color:inherit;background:transparent;border:0}
+button,summary{cursor:pointer}button{padding:7px 13px;font-size:15px;border-radius:8px}
+button:hover{background:var(--panel)}nav button[aria-pressed=true]{color:var(--green);font-weight:650;box-shadow:0 2px var(--green);border-radius:0}
+h1,h2,p{margin:0}h2{font-size:18px}h1{font:700 clamp(23px,3.4vw,32px)/1.4 system-ui;margin:8px 0 10px}
+small,.muted,footer,#status{color:var(--quiet);font-size:14px}
+.line{margin:24px 0 18px}
+#status{padding:10px 0;border-bottom:1px solid var(--line)}
+.feature{border-radius:16px;background:var(--panel);padding:clamp(18px,4vw,36px)}
+.feature .copy{max-width:48em}.feature p{margin-top:8px}.eyebrow{color:var(--green);font-weight:650;letter-spacing:1px;font-size:13px}
+.links{font-size:14px;margin-top:12px;gap:10px 18px}
+.bar{margin:22px 0 10px}.filters{gap:3px}.filters button[aria-pressed=true]{background:var(--solid);color:#fff;font-weight:600}
+input{border:1px solid var(--line);padding:8px 13px;max-width:100%;border-radius:10px;width:220px}
+details{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:92px 1fr 20px;align-items:center;gap:10px;font-weight:550;padding:17px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';color:var(--quiet)}details[open] summary:after{content:'−'}
+summary:hover,.archive:hover{color:var(--green)}
+.kind{font-size:13px;color:var(--green)}[data-tag="嵌入式"] .kind{color:var(--tone)}[data-tag="AI 编程"] .kind{color:var(--alt)}
+.note{margin:0 26px 20px 102px}.note p+p{margin-top:9px}
+footer{padding:22px 0 46px;gap:12px}
+.archive{display:grid;grid-template-columns:118px 1fr auto;width:100%;text-align:left;padding:17px 0;gap:12px;border-bottom:1px solid var(--line);border-radius:0}
+#more{margin-top:18px;color:var(--green);border:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:650px){
+main,header{width:96%}.brand{font-size:19px}nav{gap:4px}nav button{padding-inline:7px}
+header{padding-block:14px}.line{margin-block:14px}input{width:100%}
+summary{grid-template-columns:1fr 20px;gap:4px}.kind{grid-column:1}summary b{grid-area:2/1;font-weight:560}summary:after{grid-area:1/2/3/3}
+.note{margin-left:0;margin-right:0}.filters button{padding:9px 10px;font-size:14px}.archive{grid-template-columns:1fr auto;gap:3px}.archive span{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20h24M8 25h16M9 17a7 7 0 0114 0M16 4v3M6 8l2 2M26 8l-2 2" fill="none" stroke="#e5fff2" stroke-width="2" stroke-linecap="round"/></svg>研发早报</div>
+  <nav aria-label="日报"><button id="latest" aria-pressed="true">最新一期</button><button id="archive" aria-pressed="false">往期目录</button></nav>
+</header>
+<main>
+  <noscript>请启用 JavaScript 以读取 GitHub 上的日报。</noscript>
+  <div id="status" role="status">正在读取日报…</div>
+  <div class="line"><h2 id="date"></h2><small id="meta"></small></div>
+  <section id="feature" class="feature" hidden></section>
+  <div class="bar"><div id="filters" class="filters" role="group" aria-label="分类"></div><input type="search" id="query" placeholder="搜索本期" aria-label="搜索本期" maxlength="100"></div>
+  <section id="results" aria-label="日报内容"></section>
+  <button id="more" hidden>加载更早的日报</button>
+  <footer><span id="count" aria-live="polite"></span><a id="source" target="_blank" rel="noopener noreferrer" hidden>GitHub 原稿 ↗</a></footer>
+</main>
+<script>
+'use strict';
+const sample = `## [开源工具] 用 MinerU 读懂芯片手册
+MinerU 可以把 PDF 中的文字、表格和插图提取为 Markdown 或 JSON。接入研发知识库时保留手册版本与页码，便于从回答回到原表核对。
+先用一页公开芯片手册做测试。选择含有跨行表头的寄存器表，转换后逐个比对偏移地址、位范围和默认值，特别留意十六进制数字与合并单元格。
+https://github.com/opendatalab/MinerU
+
+## [嵌入式] OpenWrt 25.12 的日志崩溃修复提案
+PR #28096 的提交者报告，25.12.7 上并发读取较长的日志可能导致 logd 重启。排查日志突然消失时，可对比服务重启时间和采集脚本调用频率。这是当日待合并的提案。
+https://github.com/openwrt/openwrt/pull/28096
+
+## [嵌入式] MT7988 板卡的 Wi-Fi 中断集中在 CPU0
+BPI-R4 Pro 用户反馈无线网卡和 NVMe 中断集中在同一核。可在吞吐测试前后分别读取 /proc/interrupts，对比各 CPU 的增量。其他平台需单独验证。
+https://github.com/openwrt/openwrt/issues/28091
+
+## [开源工具] Horizon 按信息源选择评分标准
+技术博客和短新闻可以使用不同的筛选门槛。先按主题去重，再给各领域分配条数，避免热闹的 AI 资讯挤掉内核更新。
+https://github.com/Thysrael/Horizon
+
+## [开源工具] Lusor 让 AI 在真机上操作应用
+固定界面可用脚本执行，页面变化时由 AI 辅助处理。可用测试账号先验证路由器 App 的基本设置流程。
+https://github.com/lusor-ai/lusor
+
+## [AI 编程] Codex 用户建议按系统筛选插件安装包
+Linux 用户反馈特定插件同步了约 104 MiB 的 Windows 文件。可检查开发环境的缓存目录占用，再判断是否受影响。
+https://github.com/openai/codex/issues/71534
+
+## [AI 编程] Claude Code 远程恢复会话后标题字段缺失
+有用户反馈部分远程会话恢复后，Hook 输入缺少 session_title。自动命名脚本需留意已有标题是否被意外覆盖。
+https://github.com/anthropics/claude-code/issues/121333`;
+function safeUrl(text){
+  try{
+    const u=new URL(text);
+    if(u.protocol==='https:' && !u.username && !u.password) return u.href;
+  }catch{}
+  return '';
+}
+function parseBody(body){
+  const articles=[];
+  for(const block of String(body||'').trim().split(/(?=^## )/m)){
+    const lines=block.trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    const heading=/^## \[([^\]]{1,16})\]\s+(.{1,180})$/.exec(lines.shift()||'');
+    if(!heading)continue;
+    const links=lines.filter(x=>x.startsWith('https://')).map(safeUrl).filter(Boolean);
+    const paragraphs=lines.filter(x=>!x.startsWith('https://'));
+    if(links.length && paragraphs.length)articles.push({tag:heading[1],title:heading[2],paragraphs,links});
+  }
+  return articles;
+}
+function parseIssue(issue, owner){
+  if(!owner||issue.pull_request||issue.user?.login?.toLowerCase()!==owner.toLowerCase()||!Number.isSafeInteger(issue.number))return null;
+  const m=/^研发早报 (\d{4}-\d{2}-\d{2})$/.exec(issue.title);
+  if(!m||!Number.isFinite(Date.parse(m[1]))||new Date(m[1]).toISOString().slice(0,10)!==m[1])return null;
+  const articles=parseBody(issue.body);
+  return articles.length?{date:m[1],number:issue.number,articles}:null;
+}
+function repoOwner(url){
+  return url.protocol==='https:' && /^\/ai-daily\/(index\.html)?$/i.test(url.pathname)
+    ? (/^([a-z0-9-]+)\.github\.io$/i.exec(url.hostname)?.[1]||'') : '';
+}
+const owner=repoOwner(location);
+const repo='https://github.com/'+owner+'/ai-daily';
+const byId=id=>document.getElementById(id);
+const reports=new Map();
+const query=byId('query');
+let selected='',archive=false,tag='全部',page=1,hasMore=false;
+function element(type,content,cls){
+  const el=document.createElement(type);
+  if(content!==undefined)el.textContent=content;
+  if(cls)el.className=cls;
+  return el;
+}
+function story(a,feature){
+  const wrapper=element(feature?'div':'details');
+  if(feature){
+    wrapper.className='copy';
+    wrapper.append(element('div','今日深读　 /　 '+a.tag,'eyebrow'),element('h1',a.title));
+  }else{
+    wrapper.dataset.tag=a.tag;
+    const heading=element('summary');
+    heading.append(element('span',a.tag,'kind'),element('b',a.title));
+    wrapper.append(heading);
+  }
+  const content=element('div',undefined,feature?'copy':'note');
+  for(const txt of a.paragraphs)content.append(element('p',txt));
+  const links=element('div',undefined,'links');
+  for(const url of a.links){
+    const anchor=element('a','原文 · '+new URL(url).hostname+' ↗');
+    anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';
+    links.append(anchor);
+  }
+  content.append(links);wrapper.append(content);
+  return wrapper;
+}
+function sorted(){return Array.from(reports.values()).sort((a,b)=>b.date.localeCompare(a.date))}
+function render(){
+  const list=byId('results'),feature=byId('feature'),source=byId('source'),filters=byId('filters');
+  const all=sorted(),current=reports.get(selected)||all[0];
+  const term=query.value.trim().toLowerCase();
+  list.replaceChildren();feature.replaceChildren();feature.hidden=true;source.hidden=true;
+  filters.replaceChildren();filters.hidden=archive;
+  byId('latest').setAttribute('aria-pressed',String(!archive&&current===all[0]));
+  byId('archive').setAttribute('aria-pressed',String(archive));
+  byId('more').hidden=!(archive&&hasMore);
+  query.placeholder=archive?'搜索已加载的日期、标题和正文':'搜索本期';
+  query.setAttribute('aria-label',query.placeholder);
+  const matches=a=>(a.tag+' '+a.title+' '+a.paragraphs.join(' ')).toLowerCase().includes(term);
+  if(!current){
+    byId('date').textContent='暂无可显示的日报';
+    byId('meta').textContent='';byId('count').textContent='';return;
+  }
+  let count=0;
+  if(archive){
+    byId('date').textContent='往期目录';
+    byId('meta').textContent='已加载 '+all.length+' 期';
+    for(const r of all){
+      const hit=r.date.includes(term)?r.articles[0]:r.articles.find(matches);
+      if(!hit)continue;
+      const item=element('button',undefined,'archive');
+      item.append(element('b',r.date),element('span',hit.title),element('small',r.articles.length+' 条 →'));
+      item.onclick=()=>show(false,r.date);
+      list.append(item);count++;
+    }
+  }else{
+    byId('date').textContent=current.date+'　'+new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Asia/Shanghai'}).format(new Date(current.date));
+    byId('meta').textContent=(current.number?'':'样报 · ')+'精选 '+current.articles.length+' 条';
+    if(current.number){source.href=repo+'/issues/'+current.number;source.hidden=false}
+    for(const name of new Set(['全部',...current.articles.map(a=>a.tag)])){
+      const b=element('button',name);
+      b.setAttribute('aria-pressed',String(tag===name));
+      b.onclick=()=>{tag=name;render();Array.from(filters.children).find(x=>x.textContent===name)?.focus()};
+      filters.append(b);
+    }
+    for(const a of current.articles){
+      if((tag!=='全部'&&a.tag!==tag)||!matches(a))continue;
+      if(!count&&tag==='全部'&&!term){feature.append(story(a,true));feature.hidden=false}
+      else list.append(story(a,false));
+      count++;
+    }
+  }
+  byId('count').textContent=count?'共 '+count+(archive?' 期':' 条'):'没有匹配的内容';
+}
+function show(directory,date=''){
+  archive=directory;selected=date;query.value='';tag='全部';render();
+}
+async function load(){
+  byId('more').disabled=true;
+  const status=byId('status');status.hidden=false;status.textContent='正在读取 GitHub 公开日报…';
+  try{
+    const endpoint=new URL('https://api.github.com/repos/'+owner+'/ai-daily/issues');
+    endpoint.search=new URLSearchParams({state:'all',creator:owner,sort:'created',direction:'desc',per_page:'100',page:String(page)});
+    const res=await fetch(endpoint,{credentials:'omit',signal:AbortSignal.timeout(15000)});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const records=await res.json();
+    if(!Array.isArray(records))throw Error('响应格式异常');
+    let invalid=0;
+    for(const issue of records){
+      const parsed=parseIssue(issue,owner);
+      if(parsed){
+        const old=reports.get(parsed.date);
+        if(!old||old.number<parsed.number)reports.set(parsed.date,parsed);
+      }else if(!issue.pull_request&&issue.title?.startsWith('研发早报 '))invalid++;
+    }
+    hasMore=records.length===100;page++;
+    status.textContent=invalid?'本页有 '+invalid+' 份稿件格式异常，请检查 GitHub 原稿。':reports.size?'':'尚未收录日报。请检查 Issue 标题、署名和正文格式。';
+    status.hidden=!status.textContent;
+  }catch(e){
+    status.textContent='读取 GitHub 失败（'+e.message+'）。';
+    const retry=element('button','重试');retry.onclick=load;
+    const link=element('a','查看仓库 ↗');link.href=repo+'/issues';link.rel='noopener noreferrer';link.target='_blank';
+    status.append(retry,link);
+  }finally{
+    byId('more').disabled=false;render();
+  }
+}
+byId('archive').onclick=()=>show(true);
+byId('latest').onclick=()=>show(false);
+byId('more').onclick=load;
+query.oninput=render;
+if(owner)load();
+else{
+  byId('status').textContent='样报预览 · 当前未连接 GitHub，以下为 2026 年 12 月 30 日的示例内容。';
+  reports.set('2026-12-30',{date:'2026-12-30',articles:parseBody(sample)});
+  render();
+}
+</script>
+</body>
+</html>
