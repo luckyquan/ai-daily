@@ -1,0 +1,46 @@
+## [新闻联播] 2027-01-01 前一日节目要点
+
+1月1日《新闻联播》重点报道《求是》杂志发表习近平总书记重要文章、习近平向瑞士新任联邦主席致贺电，以及二〇二七年新年贺词引发各界反响。节目还报道了习近平致信祝贺中国国际电视台开播10周年、北京天安门广场元旦升国旗仪式和各地迎新年活动。
+
+国内联播快讯包括第四次全国农业普查登记工作全面展开、个人消费贷款继续享受财政贴息、全国统一军人家属证启用、第33届世界大学生冬季运动会火炬传递，以及2026年约12亿人次走进电影院。国际联播快讯提到伊朗和古巴相关动态。以上要点按公开节目文字核对，具体内容以央视官方栏目为准。
+
+https://www.cuobiezi.net/news/cctv/xwlb/day/part/2027-01-01/n10
+https://tv.cctv.com/lm/xwlb/
+https://news.cctv.com/sfzsl/
+
+## [嵌入式] OpenWrt 主线新增 ath79 设备支持并推进网络栈改动
+
+OpenWrt 官方主线在1月1日合入多项面向路由器和网关的变更，包括 Atheros AP83-040/AP83-050 支持、SPI 控制器驱动，以及 VSC73xx DSA 交换机复位和 VLAN 表处理改动；同时还有 Python 3.15 构建支持、ethtool netlink 相关配置和小闪存设备的 mac80211 debugfs 默认策略调整。
+
+这些是主线提交和开发中的工程变化，不等同于已发布固件。做产品适配时，可先在对应 target 上编译快照，验证设备树、交换机端口、升级回滚和小闪存空间，再决定是否回移到产品分支。
+
+https://github.com/openwrt/openwrt/commits
+https://git.openwrt.org/openwrt/openwrt/
+
+## [AI 编程] DeepSeek 官方项目在新年继续更新
+
+DeepSeek 官方 GitHub 组织页显示，deepseek-harness 在1月1日仍有更新记录，3FS 等项目也保持活跃。对 AI 编程和研发自动化团队，这更适合作为持续集成和工具链观察信号，而不是直接当作稳定版本承诺。
+
+建议把试用范围限定在隔离仓库：固定提交或发布版本，检查插件权限、网络访问、代码写入边界和失败恢复；涉及大规模训练或推理时，再单独压测元数据服务、并发读写和节点重启后的数据一致性。
+
+https://github.com/deepseek-ai
+https://github.com/deepseek-ai/3FS
+https://github.com/deepseek-ai/deepseek-harness
+
+## [开源工具] Claude Code 社区问题集中在模型、沙箱和桌面协作
+
+Claude Code 官方 GitHub 在1月1日出现多项新 issue，集中反映模型自动执行、桌面项目管理、macOS/Linux 沙箱、MCP/插件和 GitHub 集成等使用场景。它们是用户报告，不能直接视为已确认缺陷或官方修复。
+
+工程上应把自动模式、MCP 工具权限和文件读写范围作为独立配置进行回归测试；升级前锁定版本并保留回滚路径，尤其要验证后台代理、工作区边界和凭据处理。
+
+https://github.com/anthropics/claude-code/issues
+https://github.com/anthropics/claude-code
+
+## [灾害与应急] 应急部门提示2027年1月多类自然灾害风险
+
+国家防灾减灾救灾委员会办公室、应急管理部会同相关部门研判，1月东北、西北和内蒙古部分地区阶段性雪灾风险较高，华东、华中、西南、华南部分地区存在低温雨雪冰冻灾害风险；广东、四川、云南局地森林火险等级较高，多个区域还需关注地质灾害和阶段性干旱。
+
+这属于全国风险形势研判，不是对某个城市的具体预报。涉及户外施工、仓储物流、通信和能源设施时，应结合当地气象、自然资源和应急部门的短临预警，检查防寒、防滑、森林火险和地质灾害应急预案。
+
+https://www.mem.gov.cn/xw/yjglbgzdt/202701/t20270101_XXXXX.shtml
+https://www.chinanews.com/gn/2027/01-01/10758687.shtml
